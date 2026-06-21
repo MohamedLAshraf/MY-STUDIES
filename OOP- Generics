@@ -1,0 +1,164 @@
+Java Generics — Exam Revision Sheet
+
+
+1. Why Use Generics?
+
+Generics let you write classes, interfaces, and methods that work with any data type, while the compiler still checks that types are used correctly.
+
+Three core reasons:
+
+
+Code Reusability — One class or method can work with many different data types instead of writing a separate version for each (e.g. one Box<T> instead of StringBox, IntBox, DoubleBox...).
+Type Safety — Type errors are caught at compile time, not at runtime. Without generics, putting the wrong type into a collection only fails when the program runs.
+Cleaner Code — No manual casting needed when retrieving objects. The compiler already knows the type, so the code is shorter and safer.
+
+
+
+Quick contrast (pre-generics vs generics):
+
+
+Old way: Object o = list.get(0); String s = (String) o; → cast required, can fail at runtime.
+Generics way: String s = list.get(0); → no cast, checked at compile time.
+
+
+
+
+
+2. Generic Class Example
+
+javaclass Box<T> {
+  T value;
+  void set(T value) {
+    this.value = value;
+  }
+  T get() {
+    return value;
+  }
+}
+
+public class Main {
+  public static void main(String[] args) {
+    Box<String> stringBox = new Box<>();
+    stringBox.set("Hello");
+    System.out.println(stringBox.get());
+
+    Box<Integer> intBox = new Box<>();
+    intBox.set(50);
+    System.out.println(intBox.get());
+  }
+}
+
+Explanation:
+
+
+T is a type placeholder (type parameter). It stands for "whatever type the user decides to use" — it is not a real type itself.
+When you write Box<String>, every T inside Box becomes String. When you write Box<Integer>, every T becomes Integer.
+T only gets its real meaning when the object is created — new Box<>() with the type in angle brackets.
+Reusability: The same Box class works for String, Integer, or any other type — no need to write a new class for each one.
+
+
+
+3. Generic Method Example
+
+javapublic class Main {
+  public static <T> void printArray(T[] array) {
+    for (T item : array) {
+      System.out.println(item);
+    }
+  }
+
+  public static void main(String[] args) {
+    String[] names = {"Jenny", "Liam"};
+    Integer[] numbers = {1, 2, 3};
+
+    printArray(names);
+    printArray(numbers);
+  }
+}
+
+Explanation:
+
+
+The <T> written before the return type (<T> void printArray(...)) declares that this method has its own type parameter, separate from any class.
+This is required for methods in non-generic classes (like Main here) that still need to be generic.
+Type inference: Java automatically figures out what T is from the argument passed in. Calling printArray(names) → Java infers T = String. Calling printArray(numbers) → Java infers T = Integer. You don't need to specify it manually.
+Avoids duplication: Without generics you would need printStringArray(), printIntArray(), etc. One generic method replaces all of them.
+
+
+
+Generic class vs generic method — quick distinction:
+
+
+Generic class: <T> declared on the class, fixed once an object is created (Box<String>).
+Generic method: <T> declared on the method itself, can be a different type every call, even in a non-generic class.
+
+
+
+
+
+4. Bounded Types (extends)
+
+javaclass Stats<T extends Number> {
+  T[] nums;
+
+  Stats(T[] nums) {
+    this.nums = nums;
+  }
+
+  double average() {
+    double sum = 0;
+    for (T num : nums) {
+      sum += num.doubleValue();
+    }
+    return sum / nums.length;
+  }
+}
+
+Explanation:
+
+
+<T extends Number> restricts T to Number or any subclass of Number (e.g. Integer, Double, Float, Long).
+This is called a bounded type parameter. It limits what types are allowed to be used with the class.
+Because T is guaranteed to be a Number (or subtype), the compiler knows that every T has access to Number's methods, such as .doubleValue(). This is why num.doubleValue() compiles successfully.
+String would NOT work here: String is not a subclass of Number, so it does not have a .doubleValue() method. Writing Stats<String> would cause a compile-time error.
+
+
+
+Why bound it at all? Without extends Number, T could be Object, and Object has no .doubleValue() method — the code simply wouldn't compile. Bounding T gives access to specific methods while still allowing reuse across multiple numeric types.
+
+
+
+
+5. Generic Collections in Java
+
+javaArrayList<String> list = new ArrayList<>();
+list.add("Apple");
+String fruit = list.get(0);
+
+Explanation:
+
+
+Java's built-in Collections framework (ArrayList, LinkedList, HashMap, HashSet, etc.) is built using generics.
+ArrayList<String> tells the compiler this list may only hold String objects.
+No casting needed: list.get(0) returns a String directly, because the compiler already knows the element type.
+Type safety improved: Trying to add the wrong type, e.g. list.add(5);, causes a compile-time error instead of an unexpected runtime crash later in the program.
+
+
+HashMap<K, V> — works the same idea, but with two type parameters: K for the key type, V for the value type.
+
+javaHashMap<String, Integer> ages = new HashMap<>();
+ages.put("Liam", 21);
+int age = ages.get("Liam"); // no casting needed
+
+
+6. Key Summary — Quick Revision
+
+ConceptOne-line takeawayWhat are generics?A way to write code (classes/methods) that works with any type, using a placeholder like T, while keeping type checking at compile time.Generic class vs generic methodClass: <T> is tied to the object (Box<String>, fixed per instance). Method: <T> is declared on the method itself, inferred fresh per call, even in a non-generic class.Why bounded types exist (extends)To restrict T to a type (or subtype) that has the methods/behaviour you need — e.g. T extends Number guarantees .doubleValue() exists.Why generics improve safety & readabilityErrors are caught at compile time, not runtime; no casting is needed; one reusable class/method replaces many duplicated versions.
+
+Memorize these 4 lines before the exam:
+
+
+T = placeholder for a type, replaced at compile time.
+Generic class → type fixed at object creation. Generic method → type inferred per call.
+<T extends X> → restricts allowed types, unlocks X's methods.
+Generics = compile-time safety + no casting + reusable code.
